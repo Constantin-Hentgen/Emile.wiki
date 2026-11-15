@@ -27,11 +27,13 @@ The same input always gives the same result, and every rule is covered by tests.
 
 - **[[Configuration]]**: environment variables (`EMILE_*`) `[Since v0.1.0]`
 - **[[Deployment]]**: Docker, docker compose, Portainer `[Since v0.1.0]`
+- **[[Library]]**: the pure rules (`emile.core`): lists, stock, "still there?", boxes, text in fr/en `[Since v0.2.0]`
 - API reference, Households and API keys, CalDAV sync, Recipe sources, Bob integration: *coming with
-  milestones 2–4*
+  milestones 3–4*
 
 ## Status
 
-Milestone 1 (scaffold) ships the `/health` endpoint, the Docker image and CI. Track progress on the
+Milestone 1 (scaffold) shipped the `/health` endpoint, the Docker image and CI (v0.1.0); milestone 2 the core
+library (v0.2.0). Track progress on the
 [project board](https://github.com/users/Constantin-Hentgen/projects/13) and in the
 [milestones](https://github.com/Constantin-Hentgen/Emile/milestones).
