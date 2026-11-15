@@ -33,5 +33,5 @@ The same input always gives the same result, and every rule is covered by tests.
 ## Status
 
 Milestone 1 (scaffold) ships the `/health` endpoint, the Docker image and CI. Track progress on the
-[project board](https://github.com/users/Constantin-Hentgen/projects/10) and in the
+[project board](https://github.com/users/Constantin-Hentgen/projects/13) and in the
 [milestones](https://github.com/Constantin-Hentgen/Emile/milestones).
