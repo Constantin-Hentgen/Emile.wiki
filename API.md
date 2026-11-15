@@ -1,0 +1,68 @@
+# HTTP API (v1) `[Since v0.3.0]`
+
+The interactive OpenAPI docs are served at `/docs`, and the schema at `/openapi.json`.
+
+**Authentication:** send `Authorization: Bearer <API key>` (see [[Households and API keys]]). A user who belongs to
+several households picks one with the `Emile-Household: <id>` header.
+
+**Errors:** every error has the form `{"error": "<code>", "detail": "<text>"}`.
+
+| Code | HTTP | When |
+|---|---|---|
+| `stale_list` | 409 | a toggle, reset or recipes call names a list id that is no longer current (the list was edited or replaced) |
+| `no_current_list` | 404 | the household has no list yet |
+| `not_found` | 404 | no item at that position, or the stock entry is already gone |
+| `limit_exceeded` | 422 | too many list items or stock entries (see [[Configuration]]); nothing was changed |
+| `invalid_input` | 422 | e.g. a list without a single named item |
+| `validation_error` | 422 | malformed body or parameters |
+| `unauthorized` / `forbidden` | 401 / 403 | missing, invalid or revoked key; admin API disabled |
+| `busy` | 503 | the household kept changing during 5 attempts; retry |
+
+Dates default to **today in the household's time zone**.
+
+## Shopping list
+
+| Call | What it does |
+|---|---|
+| `POST /v1/lists` | New current list (replaces the previous one). Body: `items[] {name, qty, aisle, keeps}`, `days`, `coverage`, `cost_min`, `cost_max`. Bob's tool names work too: `quantity`, `keeps_days`, `days_covered`, `estimated_cost_min_eur`, `estimated_cost_max_eur` |
+| `GET /v1/lists/current` | The current list |
+| `PATCH /v1/lists/current` | `{check, uncheck, remove, add}` by name, case-insensitive → `{list, summary: {checked, unchecked, removed, added, not_found}}`. **The list gets a new id.** |
+| `POST /v1/lists/{id}/items/{index}/toggle` | Tick or untick by position (0-based). Ticked = bought, so the item enters the stock. 409 if `{id}` is stale |
+| `POST /v1/lists/{id}/reset` | Untick everything and take those items back out of the stock |
+| `PUT /v1/lists/{id}/recipes` | `{text, meals}`: recipes for this list and the client's meal ids |
+| `GET /v1/lists/current/text?style=checklist\|prompt\|summary&lang=fr\|en` | Plain text: an aisle-grouped ✅/☐ checklist, a block for an LLM context, or "7 days · €55–70 estimated" |
+
+## Stock
+
+| Call | What it does |
+|---|---|
+| `GET /v1/stock` | `{entries[], boxes: {total, used, free, dishes[]}}` |
+| `POST /v1/stock` | `{add: [{name, qty, keeps, boxes}], remove: [{name, qty_left}]}`. Removals come first; adding an existing name replaces the entry; all or nothing. Returns `{added, removed, updated, not_found}` |
+| `GET /v1/stock/text?style=compact\|prompt\|boxes&lang=` | Plain text for a chat reply, an LLM context or the box summary |
+| `GET /v1/stock/to-check?date=` | Perishables that reached their date and were not asked about yet |
+| `POST /v1/stock/asked` | `{ids, date?}`: "still there?" was asked; the grace period starts |
+| `POST /v1/stock/{id}/answer` | `{still_there}`: true pushes the date back by half the keeping time; false removes the entry. 404 if it is already gone |
+| `POST /v1/stock/expire` | `{date?}`: removes entries left unanswered past the grace period and returns them |
+
+A daily "still there?" job is three calls: `expire`, then `to-check`, then ask the person and call `asked`. The
+answers come back later through `answer`.
+
+## Account
+
+`GET /v1/me` returns the user and their households. `GET /v1/household` and `PATCH /v1/household` read and change
+`name`, `timezone`, `language`, `currency` and `meal_boxes`.
+
+## Python client
+
+```python
+from emile.client import Emile          # pip install "emile[client]"
+
+with Emile("http://emile:8000", api_key) as emile:
+    lst = emile.create_list([{"name": "Bananas", "qty": "7", "keeps": 6}], days=7)
+    emile.toggle(lst.id, 0)
+    lst, summary = emile.edit_list(check=["rice"])
+    print(emile.stock_text("prompt"))
+```
+
+There is one method per endpoint, and each returns the same models as the API. Errors raise `ApiError`, which has
+`status`, `error` and `detail`.
