@@ -58,12 +58,41 @@ a new `start_time` keeps the previous slot if it is still ahead. To move the tri
 `PUT /v1/lists/{id}/slot` with `{start_time, duration_minutes}` (`emile.set_slot(...)`). A list with no slot has
 nothing to put in a calendar: the sync reports `skipped`.
 
+## Tasks mode: one task per item `[Since v0.4.0]`
+
+For a to-do app (Nextcloud Tasks, Apple Reminders, Tasks.org) set `"mode": "tasks"` in `PUT /v1/calendar`
+(`emile.set_calendar(url, user, password, mode="tasks")`). Emile then writes **one task per item**, with the aisle
+as its category, and ticking works **in both directions**:
+
+- a task completed (or un-completed) on the phone ticks (or unticks) the item in Emile, which puts it in the
+  stock (or takes it out), exactly like a tick through the API;
+- an item ticked through the API completes its task at the next sync.
+
+Tasks need no time, so a list without a slot is fine in this mode. Switching between `event` and `tasks` cleans
+up what the other mode wrote (past events stay).
+
+**Conflict rule.** Each item is compared with its task and with the state recorded at the last sync. The side
+that changed since then wins; an item is either bought or not, so both sides can only have changed to the same
+value. Two people ticking different items, one in the shop and one on the phone, are merged. When nothing is
+recorded (the first sync, or a restored backup) and the two disagree, **Emile wins**: a purchase is only recorded
+by an explicit tick in Emile. Other edge cases:
+
+- a task **deleted** in the calendar is written again (items are added and removed through the API only);
+- a task **added** in the calendar is ignored unless it carries Emile's UID suffix; tasks of items that were
+  removed, and of older lists, are deleted;
+- if the stock is full, a tick from the calendar cannot enter it: the sync reports the error in `last_error` and
+  retries, so make room or raise `EMILE_MAX_STOCK_ITEMS`.
+
+In this mode every pass reads the calendar (that is how phone ticks arrive), so lower `EMILE_SYNC_INTERVAL` for
+snappier ticks or raise it to be lighter on the server.
+
 ## When it syncs
 
 - **Every `EMILE_SYNC_INTERVAL` seconds** (default 60; `0` turns the loop off). A pass only writes when the event
   would change, so an idle household costs one local comparison.
 - **`POST /v1/sync`** syncs now and re-checks the calendar even if nothing changed, which repairs an event someone
-  deleted there. It returns `{status: synced|unchanged|skipped, detail, event_uid, removed}`.
+  deleted there. It returns `{status: synced|unchanged|skipped, detail, event_uid, removed, pulled, pushed}` (`pulled`: items ticked
+here because of the calendar; `pushed`: tasks written from the list).
 
 Ticking items or editing the list by name updates the **same event** in place. A **new** list gets a new event.
 
