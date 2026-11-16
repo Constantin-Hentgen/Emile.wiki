@@ -33,11 +33,11 @@ The same input always gives the same result, and every rule is covered by tests.
 - **[[Recipe sources]]**: `GET /v1/recipes/search`, cached and polite `[Since v0.4.0]`
 - **[[Import from Bob]]**: one-shot import of a Bob `state.json` `[Since v0.4.0]`
 - **[[CalDAV sync]]**: the list as one calendar event, kept up to date `[Since v0.4.0]`
-- Bob integration: *coming with the rest of milestone 4*
+- **[[Bob integration]]**: run Emile next to Bob, and the exact call that replaces each Bob tool, command and button `[Since v0.4.0]`
 
 ## Status
 
 Milestone 1 (scaffold) shipped the `/health` endpoint, the Docker image and CI (v0.1.0); milestone 2 the core
-library (v0.2.0); milestone 3 the HTTP API (v0.3.0). Track progress on the
+library (v0.2.0); milestone 3 the HTTP API (v0.3.0); milestone 4 recipe sources, the Bob import and CalDAV sync (v0.4.0). Track progress on the
 [project board](https://github.com/users/Constantin-Hentgen/projects/13) and in the
 [milestones](https://github.com/Constantin-Hentgen/Emile/milestones).
