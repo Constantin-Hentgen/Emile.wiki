@@ -38,7 +38,7 @@ Dates default to **today in the household's time zone**.
 | Call | What it does |
 |---|---|
 | `GET /v1/stock` | `{entries[], boxes: {total, used, free, dishes[]}}` |
-| `POST /v1/stock` | `{add: [{name, qty, keeps, boxes}], remove: [{name, qty_left}]}`. Removals come first; adding an existing name replaces the entry; all or nothing. Returns `{added, removed, updated, not_found}` |
+| `POST /v1/stock` | `{add: [{name, qty, keeps, boxes}], remove: [{name, qty_left, qty_used}]}`. `qty_used` `[Since v0.5.0]` subtracts what was used (see [[Library]]). Removals come first; adding an existing name replaces the entry; all or nothing. Returns `{added, removed, updated, not_found}` |
 | `GET /v1/stock/text?style=compact\|prompt\|boxes&lang=` | Plain text for a chat reply, an LLM context or the box summary |
 | `GET /v1/stock/to-check?date=` | Perishables that reached their date and were not asked about yet |
 | `POST /v1/stock/asked` | `{ids, date?}`: "still there?" was asked; the grace period starts |
@@ -47,6 +47,17 @@ Dates default to **today in the household's time zone**.
 
 A daily "still there?" job is three calls: `expire`, then `to-check`, then ask the person and call `asked`. The
 answers come back later through `answer`.
+
+## Quantities `[Since v0.5.0]`
+
+`qty` stays the text the client sent. List items and stock entries also carry a read-only `measure`
+(`{"amount": 1500.0, "unit": "g"}`, or `null` when the text is not a known form), so a client can compare or sum
+without parsing. Units: `g`, `ml`, `piece`, and the counted containers `box`, `pack`, `bag`, `bottle`, `slice`.
+
+`POST /v1/stock` with `remove: [{"name": "Flour", "qty_used": "200 g"}]` on an entry holding `1 kg` leaves `800 g`.
+Using all of it or more removes the entry. The call is refused with `422 invalid_input`, and nothing changes, when
+the quantity in stock or the quantity used cannot be read, when their kinds differ (`200 g` from `3 boîtes`), or
+when `qty_left` is also given. The quantity left is written in the household's language.
 
 ## Account
 

@@ -44,7 +44,7 @@ stock.update(kitchen, remove=[StockRemove(name="Bananas", qty_left="2")], today=
   eaten (removed from the stock), is not put back by a later edit.
 - **Stock names are unique** (case-insensitive): adding an existing name replaces the entry.
   - `update(add, remove)` processes removals first.
-  - `qty_left` means some is left.
+  - `qty_left` means some is left; `qty_used` `[Since v0.5.0]` says how much was used and is subtracted.
   - `boxes=True` marks a batch-cooked dish whose `qty` counts boxes.
 - **"Still there?"**:
   - `to_check(today)` lists perishables that reached their `due` date. Call `mark_asked` once you have asked.
@@ -53,6 +53,25 @@ stock.update(kitchen, remove=[StockRemove(name="Bananas", qty_left="2")], today=
   - `expire(today)` removes entries left unanswered for `Limits.ask_grace_days`.
 - **Limits** (`Limits(max_list_items=60, max_stock_items=120, max_keeps_days=60, ask_grace_days=3)`): exceeding one
   raises `LimitExceeded` and changes nothing.
+
+## Quantities (`emile.core.quantity`) `[Since v0.5.0]`
+
+```python
+from emile.core import quantity
+
+q = quantity.parse("2 boîtes de 400 g")      # 800 g
+quantity.format_quantity(quantity.parse("1500 g"), "fr")             # "1,5 kg"
+quantity.subtract(quantity.parse("1 kg"), quantity.parse("200 g"))   # 800 g; None when nothing is left
+```
+
+- **Strict reading.** `500 g`, `1,5 kg`, `75 cl`, `½ L`, `1/2`, `7`, `une douzaine`, `3 boîtes`, `2 x 400 g`,
+  `3 packs of 250 g`. Anything else (`un peu`, `1 botte`) gives `None`: nothing is guessed, because a wrong guess
+  would corrupt the stock when quantities are subtracted.
+- **Base units:** grams, millilitres, pieces, and containers counted on their own (box, pack, bag, bottle, slice).
+  `subtract` across kinds raises `IncompatibleQuantity`.
+- **Writing back** keeps one decimal of the base unit, so nothing used is lost to rounding, and keeps the language of
+  a word read from the text (`2 boxes` stays English).
+- `stock.update(..., lang="fr"|"en")` writes the quantity left after a `qty_used` in that language.
 
 ## Text (`render`) in French and English
 
