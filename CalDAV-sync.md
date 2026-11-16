@@ -61,7 +61,8 @@ nothing to put in a calendar: the sync reports `skipped`.
 ## Tasks mode: one task per item `[Since v0.4.0]`
 
 For a to-do app (Nextcloud Tasks, Apple Reminders, Tasks.org) set `"mode": "tasks"` in `PUT /v1/calendar`
-. Emile then writes **one task per item**, with the aisle
+(Python: `emile.set_calendar(url, user, password, mode="tasks")` `[Since v0.4.1]`). Emile then writes
+**one task per item**, with the aisle
 as its category, and ticking works **in both directions**:
 
 - a task completed (or un-completed) on the phone ticks (or unticks) the item in Emile, which puts it in the
