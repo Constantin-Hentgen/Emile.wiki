@@ -32,6 +32,7 @@ The same input always gives the same result, and every rule is covered by tests.
 - **[[Households and API keys]]**: users, shared households, keys, CLI and admin API `[Since v0.3.0]`
 - **[[Recipe sources]]**: `GET /v1/recipes/search`, cached and polite `[Since v0.4.0]`
 - **[[Import from Bob]]**: one-shot import of a Bob `state.json` `[Since v0.4.0]`
+- **[[Shop page]]**: tick the list on a phone in the shop, from a revocable link `[Since v0.5.0]`
 - **[[CalDAV sync]]**: the list as one calendar event, kept up to date `[Since v0.4.0]`
 - **[[Bob integration]]**: run Emile next to Bob, and the exact call that replaces each Bob tool, command and button `[Since v0.4.0]`
 

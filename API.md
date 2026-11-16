@@ -48,6 +48,11 @@ Dates default to **today in the household's time zone**.
 A daily "still there?" job is three calls: `expire`, then `to-check`, then ask the person and call `asked`. The
 answers come back later through `answer`.
 
+## Shop page `[Since v0.5.0]`
+
+`POST/GET /v1/shop-links` and `DELETE /v1/shop-links/{id}` manage the links that open the mobile page. The page uses
+`/v1/shop` with a link as its credential: see [[Shop page]].
+
 ## Quantities `[Since v0.5.0]`
 
 `qty` stays the text the client sent. List items and stock entries also carry a read-only `measure`
