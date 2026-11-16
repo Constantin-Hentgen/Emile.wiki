@@ -32,7 +32,8 @@ The same input always gives the same result, and every rule is covered by tests.
 - **[[Households and API keys]]**: users, shared households, keys, CLI and admin API `[Since v0.3.0]`
 - **[[Recipe sources]]**: `GET /v1/recipes/search`, cached and polite `[Since v0.4.0]`
 - **[[Import from Bob]]**: one-shot import of a Bob `state.json` `[Since v0.4.0]`
-- CalDAV sync, Bob integration: *coming with the rest of milestone 4*
+- **[[CalDAV sync]]**: the list as one calendar event, kept up to date `[Since v0.4.0]`
+- Bob integration: *coming with the rest of milestone 4*
 
 ## Status
 

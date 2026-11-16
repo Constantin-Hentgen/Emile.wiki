@@ -29,6 +29,7 @@ Dates default to **today in the household's time zone**.
 | `PATCH /v1/lists/current` | `{check, uncheck, remove, add}` by name, case-insensitive → `{list, summary: {checked, unchecked, removed, added, not_found}}`. **The list gets a new id.** |
 | `POST /v1/lists/{id}/items/{index}/toggle` | Tick or untick by position (0-based). Ticked = bought, so the item enters the stock. 409 if `{id}` is stale |
 | `POST /v1/lists/{id}/reset` | Untick everything and take those items back out of the stock |
+| `PUT /v1/lists/{id}/slot` | `{start_time, duration_minutes}`: move the shopping trip `[Since v0.4.0]` |
 | `PUT /v1/lists/{id}/recipes` | `{text, meals}`: recipes for this list and the client's meal ids |
 | `GET /v1/lists/current/text?style=checklist\|prompt\|summary&lang=fr\|en` | Plain text: an aisle-grouped ✅/☐ checklist, a block for an LLM context, or "7 days · €55–70 estimated" |
 
@@ -51,6 +52,18 @@ answers come back later through `answer`.
 
 `GET /v1/me` returns the user and their households. `GET /v1/household` and `PATCH /v1/household` read and change
 `name`, `timezone`, `language`, `currency` and `meal_boxes`.
+
+## Calendar, recipes and import `[Since v0.4.0]`
+
+| Call | What it does |
+|---|---|
+| `PUT /v1/calendar` / `GET` / `DELETE` | The household's CalDAV calendar: see [[CalDAV sync]] |
+| `POST /v1/sync` | Sync the list to the calendar now |
+| `GET /v1/recipes/search?q=&lang=` | See [[Recipe sources]] |
+| `POST /v1/import/bob?replace=` | See [[Import from Bob]] |
+
+`POST /v1/lists` also takes `start_time` and `duration_minutes`. New error codes: `calendar_error` (502),
+`calendar_unavailable` (503), `would_overwrite` (409).
 
 ## Python client
 

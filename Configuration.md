@@ -10,6 +10,8 @@ if a setting is missing from it.
 | `EMILE_DATABASE_URL` | `sqlite:///./data/emile.db` (image: `sqlite:////data/emile.db`) | Any SQLAlchemy URL. Postgres: `postgresql+psycopg://user:pass@host/db` `[Since v0.1.0]` |
 | `EMILE_AUTO_MIGRATE` | `true` | Apply migrations at startup; otherwise run `emile db upgrade` `[Since v0.3.0]` |
 | `EMILE_ADMIN_KEY` | unset (admin API off) | Enables `/v1/admin`; at least 24 characters `[Since v0.3.0]` |
+| `EMILE_SECRET_KEY` | unset (calendar sync off) | Encrypts stored CalDAV passwords; at least 24 characters. Keep it `[Since v0.4.0]` |
+| `EMILE_SYNC_INTERVAL` | `60` | Seconds between background calendar syncs; `0` = off `[Since v0.4.0]` |
 | `EMILE_DEFAULT_TIMEZONE` | `Europe/Paris` | Time zone of new households `[Since v0.3.0]` |
 | `EMILE_DEFAULT_LANGUAGE` | `fr` | `fr` or `en`, for new households `[Since v0.3.0]` |
 | `EMILE_DEFAULT_CURRENCY` | `€` | Currency symbol of new households `[Since v0.3.0]` |

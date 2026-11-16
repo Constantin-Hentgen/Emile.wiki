@@ -5,6 +5,7 @@
 - [[Library]]
 - [[API]]
 - [[Households and API keys]]
+- [[CalDAV sync]]
 - [[Recipe sources]]
 - [[Import from Bob]]
 
