@@ -30,7 +30,9 @@ The same input always gives the same result, and every rule is covered by tests.
 - **[[Library]]**: the pure rules (`emile.core`): lists, stock, "still there?", boxes, text in fr/en `[Since v0.2.0]`
 - **[[API]]**: the `/v1` endpoints, error codes and the Python client `[Since v0.3.0]`
 - **[[Households and API keys]]**: users, shared households, keys, CLI and admin API `[Since v0.3.0]`
-- CalDAV sync, Recipe sources, Bob integration: *coming with milestone 4*
+- **[[Recipe sources]]**: `GET /v1/recipes/search`, cached and polite `[Since v0.4.0]`
+- **[[Import from Bob]]**: one-shot import of a Bob `state.json` `[Since v0.4.0]`
+- CalDAV sync, Bob integration: *coming with the rest of milestone 4*
 
 ## Status
 
