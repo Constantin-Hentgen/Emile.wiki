@@ -38,7 +38,7 @@ Dates default to **today in the household's time zone**.
 | Call | What it does |
 |---|---|
 | `GET /v1/stock` | `{entries[], boxes: {total, used, free, dishes[]}}` |
-| `POST /v1/stock` | `{add: [{name, qty, keeps, boxes}], remove: [{name, qty_left, qty_used}]}`. `qty_used` `[Since v0.5.0]` subtracts what was used (see [[Library]]). Removals come first; adding an existing name replaces the entry; all or nothing. Returns `{added, removed, updated, not_found}` |
+| `POST /v1/stock` | `{add: [{name, qty, keeps, boxes, merge}], remove: [{name, qty_left, qty_used}]}`. `qty_used` `[Since v0.5.0]` subtracts what was used (see [[Library]]). Removals come first; adding an existing name replaces the entry, unless `merge: true` `[Since v0.6.0]` adds the quantities (`500 g` + `250 g` = `750 g`; quantities that cannot be added replace as usual); all or nothing. Returns `{added, removed, updated, not_found}` |
 | `GET /v1/stock/text?style=compact\|prompt\|boxes&lang=` | Plain text for a chat reply, an LLM context or the box summary |
 | `GET /v1/stock/to-check?date=` | Perishables that reached their date and were not asked about yet |
 | `POST /v1/stock/asked` | `{ids, date?}`: "still there?" was asked; the grace period starts |
