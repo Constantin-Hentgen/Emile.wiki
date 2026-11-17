@@ -67,9 +67,9 @@ when `qty_left` is also given. The quantity left is written in the household's l
 ## Account
 
 `GET /v1/me` returns the user and their households. `GET /v1/household` and `PATCH /v1/household` read and change
+`name`, `timezone`, `language`, `currency` and `meal_boxes`.
 
 `GET /v1/export` `[Since v0.6.0]` returns the household's data as JSON: `{format: "emile-export", version: 1, exported_at, household, kitchen}` with the settings, the current list, the stock and the id counters. It holds no secrets (no API keys, shop links or calendar settings). Python client: `export_data()`. Restoring from an export is not available yet.
-`name`, `timezone`, `language`, `currency` and `meal_boxes`.
 
 ## Calendar, recipes and import `[Since v0.4.0]`
 
