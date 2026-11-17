@@ -24,7 +24,7 @@ Dates default to **today in the household's time zone**.
 
 | Call | What it does |
 |---|---|
-| `POST /v1/lists` | New current list (replaces the previous one). Body: `items[] {name, qty, aisle, keeps}`, `days`, `coverage`, `cost_min`, `cost_max`. Bob's tool names work too: `quantity`, `keeps_days`, `days_covered`, `estimated_cost_min_eur`, `estimated_cost_max_eur` |
+| `POST /v1/lists` | New current list (replaces the previous one). Body: `items[] {name, qty, aisle, keeps}`, `shop` `[Since v0.7.0]`, `days`, `coverage`, `cost_min`, `cost_max`. Bob's tool names work too: `quantity`, `keeps_days`, `days_covered`, `estimated_cost_min_eur`, `estimated_cost_max_eur` |
 | `GET /v1/lists/current` | The current list |
 | `PATCH /v1/lists/current` | `{check, uncheck, remove, add}` by name, case-insensitive → `{list, summary: {checked, unchecked, removed, added, not_found}}`. **The list gets a new id.** |
 | `POST /v1/lists/{id}/items/{index}/toggle` | Tick or untick by position (0-based). Ticked = bought, so the item enters the stock. 409 if `{id}` is stale |
@@ -63,6 +63,22 @@ without parsing. Units: `g`, `ml`, `piece`, and the counted containers `box`, `p
 Using all of it or more removes the entry. The call is refused with `422 invalid_input`, and nothing changes, when
 the quantity in stock or the quantity used cannot be read, when their kinds differ (`200 g` from `3 boîtes`), or
 when `qty_left` is also given. The quantity left is written in the household's language.
+
+## Aisle order per shop `[Since v0.7.0]`
+
+Give a list a `shop` (`"Lidl"`, case-insensitive) and Emile learns how that shop is laid out. Each time an item is
+ticked and its aisle had no ticked item yet, the aisle's position in the trip (0 = first, 1 = last) is blended into
+a smoothed score for that shop (the last 10 trips count; a score is used once an aisle has been seen on 2 trips).
+The shop page, the plain-text checklist and the calendar description then list that shop's known aisles in its
+order; other aisles follow in the order the client gave. Lists without a `shop` learn nothing.
+
+| Call | What it does |
+| --- | --- |
+| `GET /v1/aisle-order?shop=` | The aisles learned for this shop, in order (names are case-folded) |
+| `DELETE /v1/aisle-order?shop=` | Forget what was learned for this shop |
+
+Python client: `aisle_order(shop)`, `forget_aisle_order(shop)`. If one edit ticks several aisles at once, they are
+counted in list order, since the real order is unknown; ticking one at a time (the shop page) is exact.
 
 ## Account
 
